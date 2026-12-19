@@ -1,6 +1,6 @@
 /* ---------- Render / navigation ---------- */
 const VIEWS={inv:invV,rolls:rollsV,sum:sumV,calc:calcV,proj:projV,set:setV};
-function lockUI(){if(!P.closed)return;document.querySelectorAll("#inv input,#inv select:not(#isort),#inv button,#rolls input,#rolls button,#rolls select:not(#rmf),#rolls textarea,#set input:not([data-ne]),#pcams input,#pcams select,#pcams button").forEach(x=>x.disabled=true)}
+function lockUI(){if(!P.closed)return;document.querySelectorAll("#inv input,#inv select:not(#isort),#inv button,#rolls input,#rolls button,#rolls select:not(#rmf),#rolls textarea,#set input:not([data-ne]),#pcams input,#pcams select,#pcams button:not([data-camtog])").forEach(x=>x.disabled=true)}
 function render(){refreshCodes();$("#pb").textContent=P.none?"📁 No project · tap to create":"📁 "+P.name+(P.closed?" · 🔒 Closed":"")+" ▾";VIEWS[CUR]();lockUI()}
 function go(t){CUR=t;Object.keys(VIEWS).forEach(v=>$("#"+v).hidden=v!=t);document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t==t));render()}
 function resetUI(){Object.assign(RF,{lot:null,name:"",magId:"",cam:undefined,loader:undefined,exposed:0,srcType:"fresh",src:"",note:"",pp:false,ppv:"+1"});RMF="";DEL=null;EID=null;CEDIT=MEDIT=GADD=null;IOPEN.clear();ROPEN.clear()}
