@@ -39,7 +39,7 @@ document.addEventListener("change",e=>{const t=e.target,d=t.dataset||{};
   else if(f=="size")m.size=toFt(n(v));else m[f]=v.trim();
   save();toast("Magazine updated");render()}
 });
-document.addEventListener("click",e=>{const b=e.target.closest?e.target.closest("button,[data-itog],[data-rtog],[data-copen]"):null;if(!b)return;const d=b.dataset,id=b.id;
+document.addEventListener("click",e=>{const b=e.target.closest?e.target.closest("button,[data-itog],[data-rtog],[data-copen],[data-camtog]"):null;if(!b)return;const d=b.dataset,id=b.id;
  if(d.t){go(d.t);return}
  if(d.copen){COPEN=COPEN==d.copen?"":d.copen;render();return}
  if(d.qc){const q=d.qc.split("|");DB.col=DB.col||{};DB.col[q[0]]=DB.col[q[0]]||{};DB.col[q[0]][q[1]]=q[2];save();render();return}
@@ -67,7 +67,8 @@ document.addEventListener("click",e=>{const b=e.target.closest?e.target.closest(
  if(d.sedel){ask("s"+d.sedel,()=>{SE=SE.filter(x=>x.id!=d.sedel);toast("Short end deleted");save();render()},b);return}
  if(d.rdel!==undefined){ask("r"+d.rdel,()=>{R.splice(+d.rdel,1);toast("Roll deleted");save();render()},b);return}
  /* cameras */
- if(d.cplus!==undefined){NCOPEN=!NCOPEN;render();return}
+ if(d.cplus!==undefined){NCOPEN=!NCOPEN;if(NCOPEN)CAMSOPEN=true;render();return}
+ if(d.camtog!==undefined){CAMSOPEN=!CAMSOPEN;render();return}
  if(d.iplus!==undefined){IFOPEN=!IFOPEN;render();return}
  if(d.rplus!==undefined){RFOPEN=!RFOPEN;render();return}
  if(id=="cadd"){const nm=NC.name.trim();if(!nm){toast("Enter a camera model first",true);return}const ix=NC.idx.trim().toUpperCase();if(ix&&CA.some(x=>x.idx==ix)){toast("Index "+ix+" is already used by another camera",true);return}CA.push({id:newId(),name:nm,idx:ix,serial:NC.serial.trim(),fmt:NC.fmt});NC={name:"",custom:false,idx:"",serial:"",fmt:"35mm"};NCOPEN=false;save();render();toast("Camera added: "+nm);return}
