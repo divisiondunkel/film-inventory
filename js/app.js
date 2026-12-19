@@ -3,7 +3,7 @@ const VIEWS={inv:invV,rolls:rollsV,sum:sumV,calc:calcV,proj:projV,set:setV};
 function lockUI(){if(!P.closed)return;document.querySelectorAll("#inv input,#inv select:not(#isort),#inv button,#rolls input,#rolls button,#rolls select:not(#rmf),#rolls textarea,#set input:not([data-ne]),#pcams input,#pcams select,#pcams button:not([data-camtog])").forEach(x=>x.disabled=true)}
 function render(){refreshCodes();$("#pb").textContent=P.none?"📁 No project · tap to create":"📁 "+P.name+(P.closed?" · 🔒 Closed":"")+" ▾";VIEWS[CUR]();lockUI()}
 function go(t){CUR=t;Object.keys(VIEWS).forEach(v=>$("#"+v).hidden=v!=t);document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t==t));render()}
-function resetUI(){Object.assign(RF,{lot:null,name:"",magId:"",cam:undefined,loader:undefined,exposed:0,srcType:"fresh",src:"",note:"",pp:false,ppv:"+1"});RMF="";DEL=null;EID=null;CEDIT=MEDIT=GADD=null;IOPEN.clear();ROPEN.clear()}
+function resetUI(){Object.assign(RF,{lot:null,name:"",magId:"",cam:undefined,loader:undefined,exposed:0,srcType:"fresh",src:"",note:"",pp:false,ppv:"+1"});RMF="";DEL=null;EID=null;PMENU=null;CEDIT=MEDIT=GADD=null;IOPEN.clear();ROPEN.clear()}
 function switchProject(id){save();bind(DB.projects.find(p=>p.id==id)||P);DB.cur=P.id;resetUI();save();render()}
 function useNone(){bind(noProj());DB.cur=null;resetUI();save();render()}
 function setUnit(u){unit=u;document.querySelectorAll("#gu button").forEach(b=>b.classList.toggle("on",b.dataset.u==u));render()}
@@ -39,7 +39,8 @@ document.addEventListener("change",e=>{const t=e.target,d=t.dataset||{};
   else if(f=="size")m.size=toFt(n(v));else m[f]=v.trim();
   save();toast("Magazine updated");render()}
 });
-document.addEventListener("click",e=>{const b=e.target.closest?e.target.closest("button,[data-itog],[data-rtog],[data-copen],[data-camtog]"):null;if(!b)return;const d=b.dataset,id=b.id;
+document.addEventListener("keydown",e=>{if(e.key=="Escape"&&PMENU!=null){PMENU=null;render()}});
+document.addEventListener("click",e=>{const b=e.target.closest?e.target.closest("button,[data-itog],[data-rtog],[data-copen],[data-camtog]"):null;if(PMENU!=null&&!e.target.closest(".pm")){PMENU=null;render();return}if(!b)return;const d=b.dataset,id=b.id;
  if(d.t){go(d.t);return}
  if(d.copen){COPEN=COPEN==d.copen?"":d.copen;render();return}
  if(d.qc){const q=d.qc.split("|");DB.col=DB.col||{};DB.col[q[0]]=DB.col[q[0]]||{};DB.col[q[0]][q[1]]=q[2];save();render();return}
@@ -79,6 +80,8 @@ document.addEventListener("click",e=>{const b=e.target.closest?e.target.closest(
  if(d.gdel!==undefined){const i=+d.gdel;ask("gd"+i,()=>{const nm=MG[i].name;MG.splice(i,1);MEDIT=null;save();render();toast("Magazine deleted: "+nm)},b);return}
  if(d.gadd){const c=camById(+d.gadd);if(!c)return;const f=mfs(c.id),nm=(f.name||"").trim();if(!nm){toast("Enter a magazine name first",true);return}if(MG.some(x=>x.camId==c.id&&x.name==nm)){toast("This camera already has a magazine with this name",true);return}if(!(f.size>0)){toast("Enter a magazine size first",true);return}MG.push({id:newId(),camId:c.id,name:nm,serial:(f.serial||"").trim(),size:f.size});MFS[c.id]={name:"",serial:"",size:f.size};GADD=null;save();render();toast("Magazine added: "+nm+" ("+c.name+")");return}
  /* projects */
+ if(d.pmenu){PMENU=PMENU==+d.pmenu?null:+d.pmenu;render();return}
+ if(b.closest(".pmenu"))PMENU=null;
  if(d.pplus!==undefined){NPOPEN=!NPOPEN;render();return}
  if(d.popen){switchProject(+d.popen);toast("Opened project: "+P.name);return}
  if(d.pclose){const p=DB.projects.find(x=>x.id==+d.pclose);p.closed=!p.closed;save();render();toast(p.closed?"Project closed and locked: "+p.name:"Project reopened: "+p.name);return}
