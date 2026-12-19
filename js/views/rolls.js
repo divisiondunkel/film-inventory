@@ -21,7 +21,7 @@ function rollsV(){
  <label>Camera<select id="rcm">${CA.length?CA.map(c=>`<option value="${c.id}"${c.id==RF.cam?" selected":""}>${esc(c.idx?c.idx+" · "+c.name:c.name)}</option>`).join(""):`<option value="">– none –</option>`}</select></label>
  <label>Roll Name<input id="rn" value="${esc(RF.name)}" placeholder="A001"></label>
  <label>Magazine<select id="rm">${magOpts(RF.cam,RF.magId)}</select></label>
- ${CA.length?"":`<p class="mu" style="grid-column:1/3;margin:0">Add a camera and its magazines in the Cameras tab to select them here.</p>`}
+ ${CA.length?"":`<p class="mu" style="grid-column:1/3;margin:0">Add a camera and its magazines in the project (Projects tab) to select them here.</p>`}
  <label style="grid-column:1/3">Inventory Line<select id="rs">${L.length?L.map(l=>`<option value="${l.id}"${l.id==RF.lot?" selected":""}>${esc(lotName(l))}${l.recan?"":" · "+U(l.laenge)} (${stat(l).rem} left)</option>`).join(""):`<option value="">– no matching inventory –</option>`}</select></label>
  ${(()=>{const m=MG.find(x=>x.id==RF.magId),l=S.find(x=>x.id==RF.lot);return m&&l&&RF.srcType!="se"&&l.laenge>m.size?`<p style="grid-column:1/3;margin:0;color:#c0392b;font-size:13px">⚠ Roll length (${U(l.laenge)}) is longer than the magazine (${U(m.size)})</p>`:""})()}
  <label>Loader<select id="rld">${ldOpts(RF.loader)}</select></label>${srcHtml}

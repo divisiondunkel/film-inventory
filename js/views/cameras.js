@@ -1,8 +1,9 @@
 /* ---------- Cameras ---------- */
 let NC={name:"",custom:false,idx:"",serial:"",fmt:"35mm"},NCOPEN=false,CEDIT=null,MEDIT=null,GADD=null;const MFS={},CCUS={};
 const mfs=id=>MFS[id]||(MFS[id]={name:"",serial:"",size:400});
-function camV(){
- $("#mags").innerHTML=`<datalist id="szlist">${[100,200,400,1000].map(v=>`<option value="${fromFt(v)}">`).join("")}</datalist><datalist id="idxlist"><option value="A"><option value="B"><option value="C"><option value="D"></datalist>
+// Rendered inside the current project's card on the Projects tab.
+function camSec(){
+ return `<datalist id="szlist">${[100,200,400,1000].map(v=>`<option value="${fromFt(v)}">`).join("")}</datalist><datalist id="idxlist"><option value="A"><option value="B"><option value="C"><option value="D"></datalist>
  <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><h2 style="margin:0">Cameras</h2><button class="btn s plus" data-cplus aria-label="New camera">${NCOPEN?"–":"+"}</button></div>`+
  (NCOPEN?`<div class="card"><div class="g"><label style="grid-column:1/3">Camera Model<select id="ncm"><option value="">– select model –</option>${CAMS.map(v=>`<option${!NC.custom&&NC.name==v?" selected":""}>${v}</option>`).join("")}<option value="custom"${NC.custom?" selected":""}>Custom…</option></select></label>${NC.custom?`<label style="grid-column:1/3">Custom Camera Model<input data-nc="name" value="${esc(NC.name)}" placeholder="e.g. Aaton XTR Prod"></label>`:""}
  <label>Index<input data-nc="idx" list="idxlist" maxlength="2" value="${esc(NC.idx)}" placeholder="A"></label><label>Serial Number<input data-nc="serial" value="${esc(NC.serial)}"></label><label>Film Format<select data-nc="fmt">${opt(FK,NC.fmt)}</select></label></div>
