@@ -18,3 +18,23 @@ const magName=r=>{const m=MG.find(x=>x.id==r.magId);return m?m.name:(r.mag||"")}
 const magOpts=(camId,cur)=>{const ms=camId?MG.filter(m=>m.camId==camId):MG.slice();const x=cur&&!ms.find(m=>m.id==cur)?MG.find(m=>m.id==cur):null;if(x)ms.push(x);return `<option value="">– none –</option>`+ms.map(m=>`<option value="${m.id}"${m.id==cur?" selected":""}>${esc(m.name)} · ${U(m.size)}</option>`).join("")};
 const ldOpts=cur=>`<option value="">– none –</option>`+P.loaders.map(nm=>`<option value="${esc(nm)}"${nm==cur?" selected":""}>${esc(ini(nm))}</option>`).join("")+(cur&&!P.loaders.includes(cur)?`<option value="${esc(cur)}" selected>${esc(ini(cur))}</option>`:"");
 const nextName=idx=>{const ix=String(idx||"").toUpperCase();let l=null;if(ix){for(let i=R.length-1;i>=0;i--)if(String(R[i].name||"").toUpperCase().startsWith(ix)){l=R[i];break}if(!l)return ix+"001"}else l=R[R.length-1];if(!l)return "A001";const m=/^(.*?)(\d+)$/.exec(l.name||"");return m?m[1]+String(+m[2]+1).padStart(m[2].length,"0"):""};
+/* ---------- Load limits (Roll Log) ---------- */
+// A roll may not hold more film than the inventory provides: never longer than one roll of its
+// inventory line (or than the short end it was loaded from), and never a fresh roll from a line with
+// no rolls left. Lengths are compared in the display unit, so ft/m rounding never blocks a valid entry.
+// Each check returns an error message, or "" when the entry is fine.
+const over=(v,max)=>fromFt(v)>fromFt(max);
+const seLen=id=>{const s=String(id||"");if(s[0]=="r"){const r=R.find(x=>"r"+x.id==s);return r?left(r):null}if(s[0]=="m"){const m=SE.find(x=>"m"+x.id==s);return m?n(m.len):null}return null};
+const noRollsMsg=l=>`No rolls left on ${lotName(l)}. Add a delivery in the Inventory first.`;
+const loadErr=(l,sp,loaded)=>{
+ if(sp)return over(loaded,sp.len)?`Loaded length (${U(loaded)}) is more than this short end holds (${U(sp.len)}).`:"";
+ if(stat(l).rem<=0)return noRollsMsg(l);
+ return over(loaded,l.laenge)?`Loaded length (${U(loaded)}) is more than one roll on this inventory line (${U(l.laenge)}).`:""};
+// Editing Loaded or Exposed on a logged roll.
+const rollEditErr=(r,f,v)=>{const l=S.find(x=>x.id==r.lot);
+ if(f=="loaded"){const max=r.src?seLen(r.src):l?n(l.laenge):null;if(max==null)return "";
+  return over(v,max)?`Loaded length (${U(v)}) is more than ${r.src?"the short end it came from":"one roll on its inventory line"} (${U(max)}).`:""}
+ if(f=="exposed"&&n(r.exposed)<=0&&v>0){ // an unexposed roll becomes exposed and is now deducted
+  if(r.src){const o=R.find(x=>x!==r&&x.src==r.src&&n(x.exposed)>0);return o?`This short end was already used for roll ${o.name}.`:""}
+  return l&&stat(l).rem<=0?noRollsMsg(l):""}
+ return ""};
