@@ -42,6 +42,11 @@ document.addEventListener("click",e=>{const b=e.target.closest?e.target.closest(
  if(d.copen){COPEN=COPEN==d.copen?"":d.copen;render();return}
  if(d.qc){const q=d.qc.split("|");DB.col=DB.col||{};DB.col[q[0]]=DB.col[q[0]]||{};DB.col[q[0]][q[1]]=q[2];save();render();return}
  if(d.adv){ADV=!ADV;render();return}
+ /* backup */
+ if(d.bkexp!==undefined){exportBackup();return}
+ if(d.bkimp!==undefined){pickBackup();return}
+ if(id=="bkno"){IMP=null;render();return}
+ if(id=="bkgo"){applyBackup();return}
  if(d.colreset){DB.col=null;save();render();toast("Colors reset");return}
  if(d.u){if(d.u!=unit)setUnit(d.u);return}
  if(d.itog){const k=+d.itog;IOPEN.has(k)?IOPEN.delete(k):IOPEN.add(k);render();return}

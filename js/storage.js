@@ -10,7 +10,8 @@ function seed(){const d=today(),a=newId(),b=newId(),ca=newId(),cb=newId(),m1=new
  return {cur:p.id,projects:[p]}}
 let DB=null;try{DB=JSON.parse(localStorage.getItem("fp")||"null")}catch(e){}
 if(!DB||!DB.projects)DB=seed();
-DB.projects.forEach(p=>{["S","R","SE","MG","CA"].forEach(k=>p[k]=p[k]||[]);p.ST=p.ST||{waste:30};p.loaders=p.loaders||[];p.S.forEach(l=>{l.format=String(l.format).replace(/^(35|65)mm .*$/,"$1mm")})});
+const fixDB=db=>db.projects.forEach(p=>{["S","R","SE","MG","CA"].forEach(k=>p[k]=p[k]||[]);p.ST=p.ST||{waste:30};p.loaders=p.loaders||[];p.S.forEach(l=>{l.format=String(l.format).replace(/^(35|65)mm .*$/,"$1mm")})});
+fixDB(DB);
 const noProj=()=>({id:0,name:"No project",closed:true,none:true,created:today(),S:[],R:[],SE:[],MG:[],CA:[],ST:{waste:30},loaders:[]});
 let P,S,R,SE,MG,CA,ST;
 const bind=p=>{P=p;S=p.S;R=p.R;SE=p.SE;MG=p.MG;CA=p.CA;ST=p.ST};
