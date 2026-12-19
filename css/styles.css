@@ -20,6 +20,8 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0;min-heigh
 .btn.s{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}
 .btn.sm{padding:4px 12px}
 .plus{padding:0 12px;height:28px;line-height:1;font-size:18px}
+.isel{position:relative;display:flex;align-items:center;justify-content:center;flex:none;color:var(--tx);font-size:16px;width:40px;cursor:pointer}
+.isel select{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 button:disabled,input:disabled,select:disabled,textarea:disabled{opacity:.5}
 .res{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
 .res.c4{grid-template-columns:repeat(4,1fr)}
