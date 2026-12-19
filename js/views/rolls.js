@@ -39,7 +39,7 @@ function rollsV(){
  if($("#rse"))$("#rse").onchange=()=>{rd();const s=pool.find(x=>x.id==RF.src);if(s)RF.loaded=s.len;render()};
  $("#rs").onchange=()=>{rd();RF.srcType="fresh";RF.src="";const l=S.find(x=>x.id==RF.lot);if(l)RF.loaded=l.laenge;render()};
  $("#radd").onclick=()=>{rd();const l=S.find(x=>x.id==RF.lot);if(!l){toast("No inventory line matches this camera's format. Add inventory first.",true);return}if(!RF.name.trim()){toast("Enter a roll name first",true);return}if(RF.loaded<=0){toast("Loaded length must be greater than 0",true);return}
-  const sp=RF.srcType=="se"?pool.find(x=>x.id==RF.src):null,m=MG.find(x=>x.id==RF.magId),err=loadErr(l,sp,RF.loaded);if(err){toast(err,true);return}
+  const sp=RF.srcType=="se"?pool.find(x=>x.id==RF.src):null,m=MG.find(x=>x.id==RF.magId),err=loadErr(l,sp,RF.loaded)||(sp?srcDateErr(sp.id,RF.date):"");if(err){toast(err,true);return}
   R.push({id:newId(),name:RF.name.trim(),lot:l.id,stock:l.stock,loaded:RF.loaded,exposed:RF.exposed,date:RF.date,mag:m?m.name:"",magId:m?m.id:null,cam:RF.cam||null,loader:RF.loader||"",note:(RF.note||"").trim(),pp:!!RF.pp,ppv:RF.pp?(RF.ppv||"+1"):"",src:sp?sp.id:null,srcName:sp?sp.from:null});
   toast("Roll "+RF.name.trim()+" added"+(sp?" (from short end)":""));
   Object.assign(RF,{name:"",magId:"",exposed:0,srcType:"fresh",src:"",loaded:l.laenge,loader:undefined,note:"",pp:false,ppv:"+1"});RFOPEN=false;save();render()};
@@ -48,10 +48,11 @@ function rollCard(r){const i=R.indexOf(r),l=left(r),k=kind(r),lot=S.find(x=>x.id
  return `<div class="card" style="border-left:5px solid ${camCol(c?(c.idx||c.name):r.name)}"><div class="row tog" data-rtog="${r.id}"><span class="ell">${lot?fb(lot.format):""}<b>${esc(r.name)}</b>&nbsp;<span class="rc">${esc(r.stock.replace("Kodak ",""))}${lot?"":" (unassigned)"}</span></span><span class="mu" style="flex:none">${op?"▴":"▾"}</span></div>
  <div class="sub">${lot?esc(lot.code||"–")+" · ":""}${c?"Cam "+esc(c.idx||c.name)+" · ":""}${fd(r.date)}${magName(r)?" · Magazine: "+esc(magName(r)):""}${r.loader?" · Loader: "+esc(ini(r.loader)):""}${r.pp?" · "+(String(r.ppv||"").startsWith("-")?"Pull ":"Push ")+esc(r.ppv):""}${r.lab?" · Sent to lab":""} · ${r.src?"Short end"+(r.srcName&&r.srcName!="manual"?" from "+esc(r.srcName):""):"Fresh roll"} · ${U(n(r.exposed))} exposed${k=="Waste"?" · waste "+U(l):k=="Short End"?" · short end "+U(l):""}</div>
  <div${op?"":" hidden"}><div class="g" style="margin-top:8px">
+ <label>Date<input type="date" data-ri="${i}" data-rdt value="${esc(r.date)}"></label>
+ <label>Loader<select data-ri="${i}" data-rld>${ldOpts(r.loader)}</select></label>
  <label>Loaded (${unit})<input type="number" inputmode="numeric" data-ri="${i}" data-rf="loaded" value="${fromFt(r.loaded)}"></label>
  <label>Exposed (${unit})<input type="number" inputmode="numeric" data-ri="${i}" data-rf="exposed" value="${fromFt(r.exposed)}"></label>
- <label>Magazine<select data-ri="${i}" data-rm>${magOpts((c||{}).id,r.magId)}</select></label>
- <label>Loader<select data-ri="${i}" data-rld>${ldOpts(r.loader)}</select></label>
+ <label style="grid-column:1/3">Magazine<select data-ri="${i}" data-rm>${magOpts((c||{}).id,r.magId)}</select></label>
  <div style="grid-column:1/3;display:flex;gap:10px;align-items:flex-end"><label class="sw" style="margin:0;flex:1"><input type="checkbox" data-ri="${i}" data-rpp${r.pp?" checked":""}><span></span>Push / Pull</label><label style="width:110px">Stops<select data-ri="${i}" data-rpv${r.pp?"":" disabled"}>${opt(PPV,r.ppv)}</select></label></div>
  <label style="grid-column:1/3">Notes<textarea rows="2" data-ri="${i}" data-rnt>${esc(r.note)}</textarea></label></div>
  <label class="sw"><input type="checkbox" data-rlab="${i}"${r.lab?" checked":""}><span></span>Sent to Lab</label>
