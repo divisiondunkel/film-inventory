@@ -9,14 +9,14 @@ function useNone(){bind(noProj());DB.cur=null;resetUI();save();render()}
 function setUnit(u){unit=u;document.querySelectorAll("#gu button").forEach(b=>b.classList.toggle("on",b.dataset.u==u));render()}
 /* ---------- Events ---------- */
 document.addEventListener("input",e=>{const t=e.target,d=t.dataset||{};
- if(d.np)NP[d.np]=t.value;if(d.ne&&d.ne!="large")NE[d.ne]=t.value;if(d.ep)EF[d.ep]=t.value;if(d.nc)NC[d.nc]=t.value;
+ if(d.np)NP[d.np]=t.value;if(d.ne&&d.ne!="fmt")NE[d.ne]=t.value;if(d.ep)EF[d.ep]=t.value;if(d.nc)NC[d.nc]=t.value;
  if(d.mfs){const f=mfs(d.mfs),k=d.mfsf;f[k]=k=="size"?toFt(n(t.value)):t.value}});
 document.addEventListener("change",e=>{const t=e.target,d=t.dataset||{};
  if(d.f){if(setF(t))render();return}
  if(t.id=="rmf"){RMF=t.value?+t.value:"";render()}
  else if(d.col){DB.col=DB.col||{};DB.col[d.col]=DB.col[d.col]||{};DB.col[d.col][d.ck]=t.value;save();render()}
- else if(d.ne=="large"){NE.large=t.value=="1"}
- else if(d.ne=="code"){const c=t.value.trim();if(/^[57]/.test(c)){NE.large=c[0]=="5";const f=$('[data-ne="large"]');if(f)f.value=NE.large?"1":"0"}}
+ else if(d.ne=="fmt"){NE.fmt=t.value}
+ else if(d.ne=="code"){const c=t.value.trim();if(/^[57]/.test(c)){NE.fmt=c[0]=="5"?"35mm":"16mm";const f=$('[data-ne="fmt"]');if(f)f.value=NE.fmt}}
  else if(t.id=="dfs"){DB.df=t.value;save();render();toast("Date format updated")}
  else if(t.id=="isort"){ISORT=t.value;render()}
  else if(t.id=="rw"){ST.waste=toFt(n(t.value));toast("Waste threshold updated");save();render()}

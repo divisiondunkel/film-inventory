@@ -4,13 +4,13 @@ const FS=mkF({type:"fresh",slen:100}),FO={FS};
 let CUR="inv",RMF="",ISORT="date";
 const IOPEN=new Set(),ROPEN=new Set();
 const lenSel=(k,o)=>`<label>Roll Length (${unit})<select data-f="${k}.len">${LEN[o.format].map(v=>`<option value="${v}"${!o.custom&&v==o.len?" selected":""}>${fromFt(v)}</option>`).join("")}<option value="custom"${o.custom?" selected":""}>Custom…</option></select></label>${o.custom?`<label>Custom Length (${unit})<input type="number" inputmode="numeric" data-f="${k}.lenc" value="${fromFt(o.len)}"></label>`:""}`;
-// A custom stock may exist in only one format family: then the code stays empty and the dropdown shows "–".
+// A custom stock may exist in only one format: then the code stays empty and the dropdown shows "–".
 const codeOpts=o=>(o.code?"":`<option value="" selected>–</option>`)+opt(CODES.map(c=>c[0]),o.code);
 const stockFlds=(k,o)=>`<label>Film Stock<select data-f="${k}.stock">${opt(STOCKS,o.stock)}</select></label><label>Format<select data-f="${k}.format">${opt(FK,o.format)}</select></label><label>Emulsion Code<select data-f="${k}.code">${codeOpts(o)}</select></label>`;
 function setF(el){const [k,f]=el.dataset.f.split("."),o=FO[k],v=el.value;
  if(f=="stock"){o.stock=v;o.code=codeFor(v,o.format);return 1}
  if(f=="format"){if(o.format!=v){o.format=v;o.code=codeFor(o.stock,v);o.custom=false;o.len=defLen(v)}return 1}
- if(f=="code"){if(o.code!=v){const c=CODES.find(x=>x[0]==v);if(!c)return 1;o.stock=c[1];o.code=v;if(large(o.format)!=c[2]){o.format=c[2]?"35mm":"16mm";o.custom=false;o.len=defLen(o.format)}}return 1}
+ if(f=="code"){if(o.code!=v){const c=CODES.find(x=>x[0]==v);if(!c)return 1;o.stock=c[1];o.code=v;if(!c[2].includes(o.format)){o.format=c[2][0];o.custom=false;o.len=defLen(o.format)}}return 1}
  if(f=="len"){if(v=="custom")o.custom=true;else{o.custom=false;o.len=+v}return 1}
  if(f=="type"){if(o.type!=v){o.custom=false;o.len=v=="se"?100:defLen(o.format)}o.type=v;return 1}
  if(f=="slenc"){o.slen=toFt(n(v));return 0}

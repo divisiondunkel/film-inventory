@@ -1,20 +1,19 @@
 const fd2=f=>{const o=DB.df;DB.df=f;const x=f+" · "+fd("2026-03-07");DB.df=o;return x};
 const setV=()=>{$("#set").innerHTML=`<h2>Settings</h2><div class="card"><h2>Display</h2><label>Date Format<select id="dfs">${DFM.map(f=>`<option value="${f}"${(DB.df||"DD.MM.YYYY")==f?" selected":""}>${fd2(f)}</option>`).join("")}</select></label><p class="mu">Applies to all dates shown in the app. Date pickers follow your device settings.</p></div><div class="card"><h2>Roll Classification</h2><label>Waste Threshold (${unit})<input id="rw" type="number" inputmode="numeric" value="${fromFt(ST.waste)}"></label><p class="mu">Leftover film below this length counts as Waste. At or above it, but not a full unexposed roll, it counts as a Short End. Applies to the current project; new projects start with this value.</p></div>`+emuCard()+backupCard()+advCard()};
 /* ---------- Custom emulsions ---------- */
-// Stored in DB.emu (shared by all projects, included in backups): [{code, stock, large}]
-let NE={code:"",stock:"",large:true};
-const famName=lg=>lg?"35mm / 65mm":"16mm / Super 8";
+// Stored in DB.emu (shared by all projects, included in backups): [{code, stock, fmt}]
+let NE={code:"",stock:"",fmt:"35mm"};
 const emuCard=()=>{const L=DB.emu||[];
  return `<div class="card"><h2>Custom Emulsions</h2><p class="mu" style="margin-top:0">Add film stocks that are not in the built-in Kodak list. They appear in the Inventory form for all projects. Removing one here does not change inventory lines that already use it.</p>`+
- (L.length?L.map((e,i)=>`<div class="row" style="border-top:1px solid var(--bd);padding:8px 0"><span class="ell"><b>${esc(e.code)}</b> · ${esc(e.stock)}<br><span class="mu">${famName(e.large)}</span></span><button class="btn s sm" data-edel="${i}" aria-label="Remove emulsion ${esc(e.code)}">✕</button></div>`).join(""):`<p class="mu">No custom emulsions yet.</p>`)+
- `<div class="g" style="margin-top:8px"><label>Emulsion Code<input data-ne="code" value="${esc(NE.code)}" placeholder="e.g. 5294" autocapitalize="characters"></label><label>Formats<select data-ne="large"><option value="1"${NE.large?" selected":""}>${famName(true)}</option><option value="0"${NE.large?"":" selected"}>${famName(false)}</option></select></label></div><label>Film Stock<input data-ne="stock" list="nestocks" value="${esc(NE.stock)}" placeholder="e.g. Kodak Ektachrome 100D"></label><datalist id="nestocks">${STOCKS.map(x=>`<option value="${esc(x)}">`).join("")}</datalist><p style="margin-bottom:0"><button class="btn" data-eadd="1">+ Add Emulsion</button></p></div>`};
+ (L.length?L.map((e,i)=>`<div class="row" style="border-top:1px solid var(--bd);padding:8px 0"><span class="ell"><b>${esc(e.code)}</b> · ${esc(e.stock)}<br><span class="mu">${esc(emuFmt(e))}</span></span><button class="btn s sm" data-edel="${i}" aria-label="Remove emulsion ${esc(e.code)}">✕</button></div>`).join(""):`<p class="mu">No custom emulsions yet.</p>`)+
+ `<div class="g" style="margin-top:8px"><label>Emulsion Code<input data-ne="code" value="${esc(NE.code)}" placeholder="e.g. 5294" autocapitalize="characters"></label><label>Format<select data-ne="fmt">${opt(FK,NE.fmt)}</select></label></div><label>Film Stock<input data-ne="stock" list="nestocks" value="${esc(NE.stock)}" placeholder="e.g. Kodak Ektachrome 100D"></label><datalist id="nestocks">${STOCKS.map(x=>`<option value="${esc(x)}">`).join("")}</datalist><p style="margin-bottom:0"><button class="btn" data-eadd="1">+ Add Emulsion</button></p></div>`};
 function addEmu(){const code=NE.code.trim().toUpperCase(),nm=norm(NE.stock);
  if(!code){toast("Enter an emulsion code first",true);return}
  if(!/^[A-Z0-9-]{1,12}$/.test(code)){toast("Emulsion code may only contain letters and numbers",true);return}
  if(CODES.some(c=>c[0].toUpperCase()==code)){toast("Emulsion code "+code+" already exists",true);return}
  if(!nm){toast("Enter a film stock name first",true);return}
  const stock=STOCKS.find(x=>x.toLowerCase()==nm.toLowerCase())||nm;
- DB.emu=[...(DB.emu||[]),{code,stock,large:NE.large}];NE={code:"",stock:"",large:NE.large};save();render();toast("Emulsion added: "+code+" · "+stock)}
+ DB.emu=[...(DB.emu||[]),{code,stock,fmt:NE.fmt}];NE={code:"",stock:"",fmt:NE.fmt};save();render();toast("Emulsion added: "+code+" · "+stock)}
 function delEmu(i){const e=(DB.emu||[])[i];if(!e)return;DB.emu.splice(i,1);refreshCodes();
  if(!STOCKS.includes(FS.stock)){FS.stock=STOCKS[3];FS.code=""}if(!CODES.some(c=>c[0]==FS.code))FS.code=codeFor(FS.stock,FS.format);
  save();render();toast("Emulsion removed: "+e.code)}
