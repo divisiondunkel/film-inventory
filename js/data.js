@@ -2,10 +2,14 @@
 const FMT={"Super 8":72,"16mm":40,"35mm":16,"65mm":12.8},FK=Object.keys(FMT);
 const CALC={"Super 8":72,"16mm":40,"35mm 4-Perf":16,"35mm 3-Perf":64/3,"35mm 2-Perf":32,"65mm":12.8};
 const LEN={"Super 8":[50],"16mm":[100,400,1000],"35mm":[200,400,1000],"65mm":[400,500,1000]};
-const CODES=[["5203","Kodak Vision3 50D"],["5207","Kodak Vision3 250D"],["5213","Kodak Vision3 200T"],["5219","Kodak Vision3 500T"],["5222","Kodak Double-X (B&W)"],["7203","Kodak Vision3 50D"],["7207","Kodak Vision3 250D"],["7213","Kodak Vision3 200T"],["7219","Kodak Vision3 500T"],["7222","Kodak Double-X (B&W)"]];
-const STOCKS=[...new Set(CODES.map(c=>c[1]))];
+const BASE_CODES=[["5203","Kodak Vision3 50D"],["5207","Kodak Vision3 250D"],["5213","Kodak Vision3 200T"],["5219","Kodak Vision3 500T"],["5222","Kodak Double-X (B&W)"],["7203","Kodak Vision3 50D"],["7207","Kodak Vision3 250D"],["7213","Kodak Vision3 200T"],["7219","Kodak Vision3 500T"],["7222","Kodak Double-X (B&W)"]];
 const large=f=>/^(35|65)/.test(f);
-const codeFor=(s,f)=>(CODES.find(c=>c[1]==s&&(c[0][0]=="5")==large(f))||[""])[0];
+// Emulsion list = built-in Kodak codes + custom emulsions from Settings (DB.emu).
+// Each entry: [code, stock name, large] where large=true means 35mm/65mm, false means 16mm/Super 8.
+let CODES=[],STOCKS=[];
+const refreshCodes=()=>{CODES=BASE_CODES.map(c=>[c[0],c[1],c[0][0]=="5"]).concat(((typeof DB!="undefined"&&DB&&DB.emu)||[]).filter(e=>e&&typeof e.code=="string"&&typeof e.stock=="string").map(e=>[e.code,e.stock,!!e.large]));STOCKS=[...new Set(CODES.map(c=>c[1]))]};
+refreshCodes();
+const codeFor=(s,f)=>(CODES.find(c=>c[1]==s&&c[2]==large(f))||[""])[0];
 const defLen=f=>LEN[f].includes(400)?400:LEN[f][0];
 const CAMS=["ARRICAM ST","ARRICAM LT","ARRIFLEX 435","ARRIFLEX 235","ARRIFLEX 416","ARRIFLEX 16SR3"];
 const CAMFMT={"ARRICAM ST":"35mm","ARRICAM LT":"35mm","ARRIFLEX 435":"35mm","ARRIFLEX 235":"35mm","ARRIFLEX 416":"16mm","ARRIFLEX 16SR3":"16mm"};

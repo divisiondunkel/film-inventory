@@ -4,11 +4,13 @@ const FS=mkF({type:"fresh",slen:100}),FO={FS};
 let CUR="inv",RMF="",ISORT="date";
 const IOPEN=new Set(),ROPEN=new Set();
 const lenSel=(k,o)=>`<label>Roll Length (${unit})<select data-f="${k}.len">${LEN[o.format].map(v=>`<option value="${v}"${!o.custom&&v==o.len?" selected":""}>${fromFt(v)}</option>`).join("")}<option value="custom"${o.custom?" selected":""}>Custom…</option></select></label>${o.custom?`<label>Custom Length (${unit})<input type="number" inputmode="numeric" data-f="${k}.lenc" value="${fromFt(o.len)}"></label>`:""}`;
-const stockFlds=(k,o)=>`<label>Film Stock<select data-f="${k}.stock">${opt(STOCKS,o.stock)}</select></label><label>Format<select data-f="${k}.format">${opt(FK,o.format)}</select></label><label>Emulsion Code<select data-f="${k}.code">${opt(CODES.map(c=>c[0]),o.code)}</select></label>`;
+// A custom stock may exist in only one format family: then the code stays empty and the dropdown shows "–".
+const codeOpts=o=>(o.code?"":`<option value="" selected>–</option>`)+opt(CODES.map(c=>c[0]),o.code);
+const stockFlds=(k,o)=>`<label>Film Stock<select data-f="${k}.stock">${opt(STOCKS,o.stock)}</select></label><label>Format<select data-f="${k}.format">${opt(FK,o.format)}</select></label><label>Emulsion Code<select data-f="${k}.code">${codeOpts(o)}</select></label>`;
 function setF(el){const [k,f]=el.dataset.f.split("."),o=FO[k],v=el.value;
  if(f=="stock"){o.stock=v;o.code=codeFor(v,o.format);return 1}
  if(f=="format"){if(o.format!=v){o.format=v;o.code=codeFor(o.stock,v);o.custom=false;o.len=defLen(v)}return 1}
- if(f=="code"){if(o.code!=v){const c=CODES.find(x=>x[0]==v);o.stock=c[1];o.code=v;if(large(o.format)!=(v[0]=="5")){o.format=v[0]=="5"?"35mm":"16mm";o.custom=false;o.len=defLen(o.format)}}return 1}
+ if(f=="code"){if(o.code!=v){const c=CODES.find(x=>x[0]==v);if(!c)return 1;o.stock=c[1];o.code=v;if(large(o.format)!=c[2]){o.format=c[2]?"35mm":"16mm";o.custom=false;o.len=defLen(o.format)}}return 1}
  if(f=="len"){if(v=="custom")o.custom=true;else{o.custom=false;o.len=+v}return 1}
  if(f=="type"){if(o.type!=v){o.custom=false;o.len=v=="se"?100:defLen(o.format)}o.type=v;return 1}
  if(f=="slenc"){o.slen=toFt(n(v));return 0}
@@ -21,7 +23,7 @@ const addLine=(o,del,recan)=>{const ex=findLine(o,o.len,recan,o.date);if(!ex){co
  const dl=dlOf(ex).map(x=>({date:x.date,qty:n(x.qty)})),e=dl.find(x=>x.date==o.date);if(e)e.qty+=del;else dl.push({date:o.date,qty:del});ex.dl=dl;ex.geliefert=n(ex.geliefert)+del;return {l:ex,merged:true}};
 /* ---------- Inventory view ---------- */
 function invForm(){
- return `<div class="g"><label>Type<select data-f="FS.type">${[["fresh","Fresh Roll"],["se","Short End"],["recan","Recan"]].map(x=>`<option value="${x[0]}"${FS.type==x[0]?" selected":""}>${x[1]}</option>`).join("")}</select></label><label>Date<input type="date" data-f="FS.date" value="${FS.date}"></label><label>Film Stock<select data-f="FS.stock">${opt(STOCKS,FS.stock)}</select></label><label>Format<select data-f="FS.format">${opt(FK,FS.format)}</select></label><label>Emulsion Code<select data-f="FS.code">${opt(CODES.map(c=>c[0]),FS.code)}</select></label>${FS.type=="se"?`<label>Roll Length (${unit})<input type="number" inputmode="numeric" data-f="FS.lenc" value="${fromFt(FS.len)}" placeholder="e.g. 150"></label>`:lenSel("FS",FS)}<label>Quantity<input type="number" inputmode="numeric" data-f="FS.qty" value="${FS.qty}"></label></div><p><button class="btn" data-add="inv">+ Add</button></p>`}
+ return `<div class="g"><label>Type<select data-f="FS.type">${[["fresh","Fresh Roll"],["se","Short End"],["recan","Recan"]].map(x=>`<option value="${x[0]}"${FS.type==x[0]?" selected":""}>${x[1]}</option>`).join("")}</select></label><label>Date<input type="date" data-f="FS.date" value="${FS.date}"></label><label>Film Stock<select data-f="FS.stock">${opt(STOCKS,FS.stock)}</select></label><label>Format<select data-f="FS.format">${opt(FK,FS.format)}</select></label><label>Emulsion Code<select data-f="FS.code">${codeOpts(FS)}</select></label>${FS.type=="se"?`<label>Roll Length (${unit})<input type="number" inputmode="numeric" data-f="FS.lenc" value="${fromFt(FS.len)}" placeholder="e.g. 150"></label>`:lenSel("FS",FS)}<label>Quantity<input type="number" inputmode="numeric" data-f="FS.qty" value="${FS.qty}"></label></div><p><button class="btn" data-add="inv">+ Add</button></p>`}
 const lotCard=l=>{const i=S.indexOf(l),a=stat(l),op=IOPEN.has(l.id);
  return `<div class="card"><div class="row tog" data-itog="${l.id}"><span class="ell"><b>${lotTitle(l)}</b></span><span class="mu" style="flex:none"><b style="color:var(--tx)">${a.rem}</b> left ${op?"▴":"▾"}</span></div>
  <div class="sub">${esc(l.code||"–")} · ${U(l.laenge)}/roll · delivered ${fd(l.datum)}</div><div class="sub">${a.av} available · ${a.u+a.ur} exposed${a.se?` · ${a.se} short end${a.se>1?"s":""}`:""}${a.wf?` · waste ${U(a.wf)}`:""}</div>
