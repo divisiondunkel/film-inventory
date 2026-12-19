@@ -38,3 +38,18 @@ const rollEditErr=(r,f,v)=>{const l=S.find(x=>x.id==r.lot);
   if(r.src){const o=R.find(x=>x!==r&&x.src==r.src&&n(x.exposed)>0);return o?`This short end was already used for roll ${o.name}.`:""}
   return l&&stat(l).rem<=0?noRollsMsg(l):""}
  return ""};
+/* ---------- Roll dates (Roll Log) ---------- */
+// The shoot days and all per-day numbers are worked out from each roll's date, so changing a date
+// moves the roll to the other day and every total follows. Only rule: a roll loaded from a short end
+// cannot be dated before that short end existed, and a roll whose short end was re-loaded cannot be
+// moved after the roll that re-loaded it. Returns an error message, or "" when the date is fine.
+const seDate=id=>{const s=String(id||"");if(s[0]=="r"){const r=R.find(x=>"r"+x.id==s);return r?{date:r.date,from:"roll "+r.name}:null}if(s[0]=="m"){const m=SE.find(x=>"m"+x.id==s);return m&&m.date?{date:m.date,from:"the short end added on "+fd(m.date)}:null}return null};
+const srcDateErr=(src,d)=>{const o=seDate(src);return o&&o.date&&d<o.date?`This roll was loaded from a short end of ${o.from} (${fd(o.date)}). It cannot be dated before that.`:""};
+const rollDateErr=(r,d)=>{if(!/^\d{4}-\d\d-\d\d$/.test(d||""))return "Enter a valid date";
+ const e=r.src?srcDateErr(r.src,d):"";if(e)return e;
+ if(!r.src&&n(r.exposed)>0&&d<r.date){const l=S.find(x=>x.id==r.lot);if(l){ // a fresh roll moved earlier: its line must have had a roll in stock on every day in between
+  const dl=dlOf(l),ds=[d,...R.filter(x=>x.lot==l.id&&x.date>d&&x.date<r.date).map(x=>x.date),...dl.map(x=>x.date).filter(x=>x>d&&x<r.date)];
+  for(const D of ds){const inn=dl.filter(x=>x.date<=D).reduce((a,x)=>a+n(x.qty),0),out=R.filter(x=>x!==r&&x.lot==l.id&&!x.src&&n(x.exposed)>0&&x.date<=D).length+1;
+   if(out>inn)return `No roll of ${lotName(l)} was in stock on ${fd(d)}${D!=d?" (or the days after)":""}. Check the delivery date in the Inventory.`}}}
+ const k=R.filter(x=>x.src=="r"+r.id&&x.date&&x.date<d).sort((a,b)=>a.date<b.date?-1:1)[0];
+ return k?`The short end of this roll was re-loaded as roll ${k.name} on ${fd(k.date)}. It cannot be dated after that.`:""};
