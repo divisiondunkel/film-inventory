@@ -62,12 +62,14 @@ document.addEventListener("click",e=>{const b=e.target.closest?e.target.closest(
   else if(t=="recan"){const r=addLine(FS,FS.qty,true);toast((r.merged?"Added to existing recan line: ":"Recan added: ")+lotName(r.l))}
   else{const q=Math.min(FS.qty,50);let l=S.find(x=>x.stock==FS.stock&&x.format==FS.format&&x.code==FS.code&&!x.recan);if(!l){l=mkLine(FS,0,false);l.laenge=defLen(FS.format);S.push(l)}
    for(let i=0;i<q;i++)SE.push({id:newId(),lot:l.id,len:FS.len,date:FS.date});toast(q+" short end(s) added: "+lotName(l))}
-  FS.qty=1;save();render();return}
+  FS.qty=1;IFOPEN=false;save();render();return}
  if(d.del!==undefined){ask("i"+d.del,()=>{const l=S[+d.del];R.forEach(r=>{if(r.lot==l.id)r.lot=null});SE=SE.filter(s=>s.lot!=l.id);S.splice(+d.del,1);toast("Inventory line deleted");save();render()},b);return}
  if(d.sedel){ask("s"+d.sedel,()=>{SE=SE.filter(x=>x.id!=d.sedel);toast("Short end deleted");save();render()},b);return}
  if(d.rdel!==undefined){ask("r"+d.rdel,()=>{R.splice(+d.rdel,1);toast("Roll deleted");save();render()},b);return}
  /* cameras */
  if(d.cplus!==undefined){NCOPEN=!NCOPEN;render();return}
+ if(d.iplus!==undefined){IFOPEN=!IFOPEN;render();return}
+ if(d.rplus!==undefined){RFOPEN=!RFOPEN;render();return}
  if(id=="cadd"){const nm=NC.name.trim();if(!nm){toast("Enter a camera model first",true);return}const ix=NC.idx.trim().toUpperCase();if(ix&&CA.some(x=>x.idx==ix)){toast("Index "+ix+" is already used by another camera",true);return}CA.push({id:newId(),name:nm,idx:ix,serial:NC.serial.trim(),fmt:NC.fmt});NC={name:"",custom:false,idx:"",serial:"",fmt:"35mm"};NCOPEN=false;save();render();toast("Camera added: "+nm);return}
  if(d.cmenu!==undefined){const i=+d.cmenu;CEDIT=CEDIT===i?null:i;render();return}
  if(d.cdel!==undefined){const i=+d.cdel;ask("cd"+i,()=>{const c=CA[i],k=MG.filter(m=>m.camId==c.id).length;MG=MG.filter(m=>m.camId!=c.id);CA.splice(i,1);CEDIT=null;GADD=null;MEDIT=null;save();render();toast("Camera deleted: "+c.name+(k?" and "+k+" magazine(s)":""))},b);return}

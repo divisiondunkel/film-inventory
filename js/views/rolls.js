@@ -1,5 +1,5 @@
 /* ---------- Roll Log ---------- */
-let RF={name:"",lot:null,date:today(),loaded:400,exposed:0,srcType:"fresh",src:"",magId:"",cam:undefined,loader:undefined,pp:false,ppv:"+1",note:""};
+let RFOPEN=false,RF={name:"",lot:null,date:today(),loaded:400,exposed:0,srcType:"fresh",src:"",magId:"",cam:undefined,loader:undefined,pp:false,ppv:"+1",note:""};
 function rollsV(){
  if(RF.cam===undefined||(RF.cam&&!camById(RF.cam)))RF.cam=CA[0]?CA[0].id:null;
  if(RF.magId&&!MG.find(m=>m.id==RF.magId&&m.camId==RF.cam))RF.magId="";
@@ -14,7 +14,9 @@ function rollsV(){
  if(RF.srcType=="se"&&!pool.find(s=>s.id==RF.src)){RF.src=pool[0].id;RF.loaded=pool[0].len}
  const srcHtml=`<label>Source<select id="rst"><option value="fresh"${RF.srcType!="se"?" selected":""}>Fresh Roll</option><option value="se"${RF.srcType=="se"?" selected":""}>Short End${pool.length?" ("+pool.length+" on hand)":" (none)"}</option></select></label>`+(RF.srcType=="se"?`<label>Select Short End<select id="rse">${pool.map(s=>`<option value="${s.id}"${s.id==RF.src?" selected":""}>${U(s.len)} · ${s.manual?"manual":"from "+esc(s.from)}</option>`).join("")}</select></label>`:"");
  const used=MG.filter(m=>R.some(r=>r.magId==m.id));
- $("#rolls").innerHTML=(S.length?`<div class="card"><h2>New Camera Roll</h2><div class="g">
+ $("#rolls").innerHTML=`<div class="row"><span style="display:flex;align-items:center;gap:10px"><h2 style="margin:0">Camera Rolls</h2><button class="btn s plus" data-rplus aria-label="New camera roll">${RFOPEN?"–":"+"}</button></span>${used.length?`<label style="width:190px">Magazine<select id="rmf"><option value="">All</option>${used.map(m=>`<option value="${m.id}"${m.id==RMF?" selected":""}>${esc(camIx(m.camId))} · ${esc(m.name)}</option>`).join("")}</select></label>`:""}</div>
+ <p class="mu" style="margin:6px 0 10px">${R.length} rolls · exposed ${U(tx)} · waste ${U(tw)} · short ends ${U(ts)}${RMF?` · ${R.filter(r=>r.magId==RMF).length} in this magazine`:""}</p>`+
+ (!RFOPEN?"":S.length?`<div class="card"><h2>New Camera Roll</h2><div class="g">
  <label>Date<input type="date" id="rdt" value="${RF.date}"></label>
  <label>Camera<select id="rcm">${CA.length?CA.map(c=>`<option value="${c.id}"${c.id==RF.cam?" selected":""}>${esc(c.idx?c.idx+" · "+c.name:c.name)}</option>`).join(""):`<option value="">– none –</option>`}</select></label>
  <label>Roll Name<input id="rn" value="${esc(RF.name)}" placeholder="A001"></label>
@@ -28,10 +30,8 @@ function rollsV(){
  <div style="grid-column:1/3;display:flex;gap:10px;align-items:flex-end"><label class="sw" style="margin:0;flex:1"><input type="checkbox" id="rpp"${RF.pp?" checked":""}><span></span>Push / Pull</label><label style="width:110px">Stops<select id="rpv"${RF.pp?"":" disabled"}>${opt(PPV,RF.ppv||"+1")}</select></label></div>
  <label style="grid-column:1/3">Notes<textarea id="rnt" rows="2" placeholder="e.g. scratch on head, camera jam at end">${esc(RF.note)}</textarea></label></div>
  <p><button class="btn" id="radd">+ Add Roll</button></p></div>`:`<div class="card"><p class="mu" style="margin:0">Add inventory first. Rolls are deducted from the inventory line you select.</p></div>`)+
- `<div class="row"><h2 style="margin:0">Camera Rolls</h2>${used.length?`<label style="width:190px">Magazine<select id="rmf"><option value="">All</option>${used.map(m=>`<option value="${m.id}"${m.id==RMF?" selected":""}>${esc(camIx(m.camId))} · ${esc(m.name)}</option>`).join("")}</select></label>`:""}</div>
- <p class="mu" style="margin:6px 0 10px">${R.length} rolls · exposed ${U(tx)} · waste ${U(tw)} · short ends ${U(ts)}${RMF?` · ${R.filter(r=>r.magId==RMF).length} in this magazine`:""}</p>`+
  (R.length?R.slice().reverse().filter(r=>!RMF||r.magId==RMF).map(rollCard).join(""):`<p class="mu">No rolls logged yet.</p>`);
- if(!S.length)return;
+ if(!S.length||!RFOPEN)return;
  const rd=()=>{RF.date=$("#rdt").value;RF.name=$("#rn").value;RF.lot=+$("#rs").value;RF.loaded=toFt(n($("#rl").value));RF.exposed=toFt(n($("#rx").value));RF.magId=$("#rm").value?+$("#rm").value:"";RF.cam=$("#rcm").value?+$("#rcm").value:null;RF.loader=$("#rld").value;RF.pp=$("#rpp").checked;RF.ppv=$("#rpv").value;RF.note=$("#rnt").value;RF.srcType=$("#rst").value;RF.src=$("#rse")?$("#rse").value:""};
  ["rdt","rn","rm","rld","rl","rx","rnt","rpv"].forEach(i=>$("#"+i).onchange=rd);$("#rpp").onchange=()=>{rd();render()};$("#rm").onchange=()=>{rd();render()};
  $("#rcm").onchange=()=>{rd();RF.magId="";RF.lot=null;RF.srcType="fresh";RF.src="";RF.name=nextName((camById(RF.cam)||{}).idx);render()};
@@ -42,7 +42,7 @@ function rollsV(){
   const sp=RF.srcType=="se"?pool.find(x=>x.id==RF.src):null,m=MG.find(x=>x.id==RF.magId);
   R.push({id:newId(),name:RF.name.trim(),lot:l.id,stock:l.stock,loaded:RF.loaded,exposed:RF.exposed,date:RF.date,mag:m?m.name:"",magId:m?m.id:null,cam:RF.cam||null,loader:RF.loader||"",note:(RF.note||"").trim(),pp:!!RF.pp,ppv:RF.pp?(RF.ppv||"+1"):"",src:sp?sp.id:null,srcName:sp?sp.from:null});
   toast("Roll "+RF.name.trim()+" added"+(sp?" (from short end)":""));
-  Object.assign(RF,{name:"",magId:"",exposed:0,srcType:"fresh",src:"",loaded:l.laenge,loader:undefined,note:"",pp:false,ppv:"+1"});save();render()};
+  Object.assign(RF,{name:"",magId:"",exposed:0,srcType:"fresh",src:"",loaded:l.laenge,loader:undefined,note:"",pp:false,ppv:"+1"});RFOPEN=false;save();render()};
 }
 function rollCard(r){const i=R.indexOf(r),l=left(r),k=kind(r),lot=S.find(x=>x.id==r.lot),op=ROPEN.has(r.id),c=camOfRoll(r);
  return `<div class="card" style="border-left:5px solid ${camCol(c?(c.idx||c.name):r.name)}"><div class="row tog" data-rtog="${r.id}"><span class="ell">${lot?fb(lot.format):""}<b>${esc(r.name)}</b>&nbsp;<span class="rc">${esc(r.stock.replace("Kodak ",""))}${lot?"":" (unassigned)"}</span></span><span class="mu" style="flex:none">${op?"▴":"▾"}</span></div>
