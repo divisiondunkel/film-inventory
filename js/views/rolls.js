@@ -39,7 +39,7 @@ function rollsV(){
  if($("#rse"))$("#rse").onchange=()=>{rd();const s=pool.find(x=>x.id==RF.src);if(s)RF.loaded=s.len;render()};
  $("#rs").onchange=()=>{rd();RF.srcType="fresh";RF.src="";const l=S.find(x=>x.id==RF.lot);if(l)RF.loaded=l.laenge;render()};
  $("#radd").onclick=()=>{rd();const l=S.find(x=>x.id==RF.lot);if(!l){toast("No inventory line matches this camera's format. Add inventory first.",true);return}if(!RF.name.trim()){toast("Enter a roll name first",true);return}if(RF.loaded<=0){toast("Loaded length must be greater than 0",true);return}
-  const sp=RF.srcType=="se"?pool.find(x=>x.id==RF.src):null,m=MG.find(x=>x.id==RF.magId);
+  const sp=RF.srcType=="se"?pool.find(x=>x.id==RF.src):null,m=MG.find(x=>x.id==RF.magId),err=loadErr(l,sp,RF.loaded);if(err){toast(err,true);return}
   R.push({id:newId(),name:RF.name.trim(),lot:l.id,stock:l.stock,loaded:RF.loaded,exposed:RF.exposed,date:RF.date,mag:m?m.name:"",magId:m?m.id:null,cam:RF.cam||null,loader:RF.loader||"",note:(RF.note||"").trim(),pp:!!RF.pp,ppv:RF.pp?(RF.ppv||"+1"):"",src:sp?sp.id:null,srcName:sp?sp.from:null});
   toast("Roll "+RF.name.trim()+" added"+(sp?" (from short end)":""));
   Object.assign(RF,{name:"",magId:"",exposed:0,srcType:"fresh",src:"",loaded:l.laenge,loader:undefined,note:"",pp:false,ppv:"+1"});RFOPEN=false;save();render()};

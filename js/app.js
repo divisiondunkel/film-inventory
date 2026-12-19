@@ -22,7 +22,7 @@ document.addEventListener("change",e=>{const t=e.target,d=t.dataset||{};
  else if(t.id=="rw"){ST.waste=toFt(n(t.value));toast("Waste threshold updated");save();render()}
  else if(t.id=="ncm"){if(t.value=="custom"){NC.custom=true;NC.name=""}else{NC.custom=false;NC.name=t.value;if(CAMFMT[t.value])NC.fmt=CAMFMT[t.value]}render()}
  else if(d.k){S[+d.i][d.k]=n(t.value);save();render()}
- else if(d.rf){R[+d.ri][d.rf]=toFt(n(t.value));save();render()}
+ else if(d.rf){const r=R[+d.ri],v=toFt(n(t.value)),err=rollEditErr(r,d.rf,v);if(err){toast(err,true);render();return}r[d.rf]=v;save();render()}
  else if(d.rm!==undefined){const r=R[+d.ri],m=MG.find(x=>x.id==t.value);r.magId=m?m.id:null;r.mag=m?m.name:"";if(m&&!r.cam)r.cam=m.camId;toast("Magazine saved");save();render()}
  else if(d.rld!==undefined){R[+d.ri].loader=t.value;toast("Loader saved");save();render()}
  else if(d.rpp!==undefined){const r=R[+d.ri];r.pp=t.checked;r.ppv=r.pp?(r.ppv||"+1"):"";toast(r.pp?"Push/Pull set":"Push/Pull removed");save();render()}
