@@ -1,0 +1,41 @@
+# Posts a test link on every pull request, so a change can be tried
+# (also on a phone) before it is merged.
+#
+# The link points to raw.githack.com, a free service that serves the files
+# of this public repo as a web page. It uses the exact commit of the PR,
+# so it always shows the latest push. Previews run on a different web
+# address than the live app, so they never touch the data saved there.
+name: PR preview link
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  preview-link:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post or update the preview link comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          url="https://raw.githack.com/$HEAD_REPO/$SHA/index.html"
+          marker="<!-- pr-preview-link -->"
+          body="$marker
+          **Preview of this pull request:** $url
+
+          Updated for commit \`${SHA:0:7}\`. The preview has its own separate storage, so your data in the live app is not affected. On first open, githack shows a short confirmation page: tap the link there to continue."
+          id=$(gh api "repos/$REPO/issues/$PR/comments?per_page=100" \
+            --jq "[.[] | select(.body | startswith(\"$marker\"))][0].id // empty")
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -f body="$body" > /dev/null
+          else
+            gh api "repos/$REPO/issues/$PR/comments" -f body="$body" > /dev/null
+          fi
